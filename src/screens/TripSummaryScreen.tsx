@@ -9,6 +9,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 
 // Mock data types
 interface TripEvent {
@@ -79,15 +80,35 @@ const TripSummaryScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
 
+  const getEventIcon = (eventType: string) => {
+    switch (eventType) {
+      case 'Marker added':
+        return <Ionicons name="location" size={16} color="#16a34a" />;
+      case 'Photo note':
+        return <Ionicons name="camera" size={16} color="#16a34a" />;
+      case 'Trail recorded':
+        return <MaterialCommunityIcons name="map-marker-path" size={16} color="#16a34a" />;
+      default:
+        return <Ionicons name="flag" size={16} color="#16a34a" />;
+    }
+  };
+
   const renderEventCard = ({ item }: { item: TripEvent }) => (
     <View style={styles.eventCard}>
       <View style={styles.eventHeader}>
-        <Text style={styles.eventTime}>{item.time}</Text>
+        <View style={styles.eventTimeContainer}>
+          <Ionicons name="time-outline" size={16} color="#16a34a" style={styles.timeIcon} />
+          <Text style={styles.eventTime}>{item.time}</Text>
+        </View>
         <View style={styles.eventTypeBadge}>
+          {getEventIcon(item.eventType)}
           <Text style={styles.eventTypeText}>{item.eventType}</Text>
         </View>
       </View>
-      <Text style={styles.eventLocation}>{item.location}</Text>
+      <View style={styles.locationContainer}>
+        <Ionicons name="navigate" size={14} color="#6B7B6F" style={styles.locationIcon} />
+        <Text style={styles.eventLocation}>{item.location}</Text>
+      </View>
     </View>
   );
 
@@ -97,23 +118,32 @@ const TripSummaryScreen: React.FC = () => {
       
       {/* Header Section */}
       <View style={styles.header}>
-        <Text style={styles.tripName}>{mockTripData.name}</Text>
-        <Text style={styles.dateRange}>{mockTripData.dateRange}</Text>
+        <View style={styles.headerTitleContainer}>
+          <MaterialCommunityIcons name="pine-tree" size={28} color="#FFFFFF" style={styles.headerIcon} />
+          <Text style={styles.tripName}>{mockTripData.name}</Text>
+        </View>
+        <View style={styles.dateContainer}>
+          <Ionicons name="calendar-outline" size={16} color="#D4E4D6" style={styles.dateIcon} />
+          <Text style={styles.dateRange}>{mockTripData.dateRange}</Text>
+        </View>
       </View>
 
       {/* Stats Row */}
       <View style={styles.statsRow}>
         <View style={styles.statItem}>
+          <FontAwesome5 name="route" size={24} color="#16a34a" style={styles.statIcon} />
           <Text style={styles.statValue}>{mockTripData.distance}</Text>
           <Text style={styles.statLabel}>Distance</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
+          <Ionicons name="location-sharp" size={24} color="#16a34a" style={styles.statIcon} />
           <Text style={styles.statValue}>{mockTripData.waypoints}</Text>
           <Text style={styles.statLabel}>Waypoints</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
+          <MaterialCommunityIcons name="map" size={24} color="#16a34a" style={styles.statIcon} />
           <Text style={styles.statValue}>{mockTripData.mapPackStatus}</Text>
           <Text style={styles.statLabel}>Map Packs</Text>
         </View>
@@ -121,7 +151,10 @@ const TripSummaryScreen: React.FC = () => {
 
       {/* Events List */}
       <View style={styles.eventsContainer}>
-        <Text style={styles.sectionTitle}>Trip Events</Text>
+        <View style={styles.sectionTitleContainer}>
+          <MaterialCommunityIcons name="clipboard-text-clock" size={22} color="#16a34a" style={styles.sectionIcon} />
+          <Text style={styles.sectionTitle}>Trip Events</Text>
+        </View>
         <FlatList
           data={mockEvents}
           renderItem={renderEventCard}
@@ -140,7 +173,8 @@ const TripSummaryScreen: React.FC = () => {
         ]}
         onPress={() => setModalVisible(true)}
       >
-        <Text style={styles.fabText}>+ Add Marker</Text>
+        <Ionicons name="add-circle" size={20} color="#FFFFFF" style={styles.fabIcon} />
+        <Text style={styles.fabText}>Add Marker</Text>
       </Pressable>
 
       {/* Modal Stub */}
@@ -152,6 +186,7 @@ const TripSummaryScreen: React.FC = () => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
+            <MaterialCommunityIcons name="map-marker-plus" size={48} color="#16a34a" style={styles.modalIcon} />
             <Text style={styles.modalTitle}>Add New Marker</Text>
             <Text style={styles.modalSubtitle}>
               Modal functionality would go here
@@ -160,6 +195,7 @@ const TripSummaryScreen: React.FC = () => {
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
+              <Ionicons name="close-circle" size={20} color="#FFFFFF" style={styles.closeIcon} />
               <Text style={styles.closeButtonText}>Close</Text>
             </Pressable>
           </View>
@@ -181,11 +217,26 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   },
+  headerTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  headerIcon: {
+    marginRight: 12,
+  },
   tripName: {
     fontSize: 24,
     fontWeight: '700',
     color: '#FFFFFF',
-    marginBottom: 6,
+    flex: 1,
+  },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dateIcon: {
+    marginRight: 6,
   },
   dateRange: {
     fontSize: 16,
@@ -209,11 +260,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
+  statIcon: {
+    marginBottom: 8,
+  },
   statValue: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '700',
     color: '#16a34a',
     marginBottom: 4,
+    textAlign: 'center',
+    paddingHorizontal: 4,
+    flexWrap: 'wrap',
   },
   statLabel: {
     fontSize: 12,
@@ -231,11 +288,18 @@ const styles = StyleSheet.create({
     marginTop: 24,
     paddingHorizontal: 16,
   },
+  sectionTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  sectionIcon: {
+    marginRight: 8,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#16a34a',
-    marginBottom: 12,
   },
   eventsList: {
     paddingBottom: 100,
@@ -254,26 +318,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
+  eventTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  timeIcon: {
+    marginRight: 4,
+  },
   eventTime: {
     fontSize: 14,
     fontWeight: '600',
     color: '#16a34a',
   },
   eventTypeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#E8F3E9',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
+    gap: 4,
   },
   eventTypeText: {
     fontSize: 12,
     fontWeight: '600',
     color: '#4A7C4E',
   },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  locationIcon: {
+    marginRight: 4,
+    marginTop: 3,
+  },
   eventLocation: {
     fontSize: 14,
     color: '#6B7B6F',
     lineHeight: 20,
+    flex: 1,
   },
   fab: {
     position: 'absolute',
@@ -287,10 +370,16 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   fabPressed: {
     backgroundColor: '#15803d',
     elevation: 3,
+  },
+  fabIcon: {
+    marginRight: 4,
   },
   fabText: {
     color: '#FFFFFF',
@@ -312,6 +401,9 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: 'center',
   },
+  modalIcon: {
+    marginBottom: 16,
+  },
   modalTitle: {
     fontSize: 20,
     fontWeight: '700',
@@ -325,10 +417,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   closeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#16a34a',
     paddingHorizontal: 32,
     paddingVertical: 12,
     borderRadius: 8,
+    gap: 8,
+  },
+  closeIcon: {
+    marginRight: 4,
   },
   closeButtonText: {
     color: '#FFFFFF',
